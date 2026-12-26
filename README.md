@@ -1,50 +1,32 @@
-# Shop Data Lab
+# Phân tích đơn hàng bằng Python và Pandas
 
-Ba bài Python nhỏ dùng dữ liệu giả lập của một cửa hàng online. Có thể xem cả mã và kết quả trong [notebook](Shop_Data_Lab.ipynb).
+Mình dùng Pandas để tính doanh thu theo từng kênh bán hàng và kiểm tra cảnh báo giao trễ trên hai bộ dữ liệu giả lập.
 
-![Doanh thu đã ghi nhận, số đơn giao trễ và chi phí chatbot](ket-qua.png)
+[Xem code và kết quả trong notebook](Shop_Data_Lab.ipynb) · [Mở trên Google Colab](https://colab.research.google.com/github/quanlee2k4/Shop-Data-Lab/blob/main/Shop_Data_Lab.ipynb)
 
-## 1. Vì sao tổng tiền đúng mà giá trị trung bình lại sai?
+## Doanh thu
 
-Trong [bảng đơn hàng](don_hang.csv), DH02 bị ghi hai lần và DH09 bị thiếu số tiền. Sau khi bỏ dòng trùng và hai đơn hủy, còn 11 đơn đã thu. Chỉ 10 đơn có đủ dữ liệu.
+Trong [danh sách đơn hàng](don_hang.csv), đơn DH02 bị nhập hai lần. Sau khi bỏ dòng trùng và hai đơn đã hủy, còn 11 đơn đã thu tiền. Mình tách riêng DH09 vì đơn này thiếu số tiền.
 
-| Cách xử lý DH09 | Tổng ghi nhận | Trung bình mỗi đơn |
-|---|---:|---:|
-| Tách riêng để đối soát | 1.440.000 đ | 144.000 đ |
-| Thay ô thiếu bằng 0 | 1.440.000 đ | 130.909 đ |
+Tổng [doanh thu](doanh_thu.py) là **1.440.000 đồng** từ 10 đơn, trung bình **144.000 đồng/đơn**. Nếu điền 0 vào ô trống của DH09, tổng tiền vẫn vậy nhưng giá trị trung bình giảm xuống còn 130.909 đồng/đơn.
 
-[Mã tính doanh thu](doanh_thu.py) dùng cách đầu tiên. Một ô trống chưa đủ để kết luận đơn hàng được miễn phí.
+## Cảnh báo giao trễ
 
-## 2. Chỉ kịp gọi ba khách trước giờ giao hàng
+[Bảng thứ hai](du_bao.csv) có 12 đơn, trong đó 4 đơn giao trễ. Mình dùng điểm rủi ro có sẵn trong bảng để [so sánh hai ngưỡng cảnh báo](canh_bao.py).
 
-[Bảng dự báo](du_bao.csv) có 12 đơn, trong đó 4 đơn giao trễ. Mỗi đơn có sẵn một điểm rủi ro giả lập từ 0 đến 100. [Chương trình](canh_bao.py) đánh giá hai ngưỡng cảnh báo trên cùng bảng, không huấn luyện mô hình.
+| Ngưỡng | Báo đúng | Báo nhầm | Bỏ sót | Precision | Recall |
+|---|---:|---:|---:|---:|---:|
+| 50 | 3 | 3 | 1 | 50% | 75% |
+| 70 | 2 | 1 | 2 | 66,7% | 50% |
 
-| Ngưỡng | Số cuộc gọi | Báo đúng | Báo nhầm | Bỏ sót | Precision | Recall |
-|---|---:|---:|---:|---:|---:|---:|
-| 50 | 6 | 3 | 3 | 1 | 50,0% | 75,0% |
-| 70 | 3 | 2 | 1 | 2 | 66,7% | 50,0% |
+Khi hạ ngưỡng từ 70 xuống 50, có thêm ba đơn bị cảnh báo. Chỉ A04 giao trễ, còn A05 và A06 đều giao đúng hẹn.
 
-Nếu chỉ gọi được ba khách, ngưỡng 70 vừa đủ. Hạ xuống 50 cần thêm ba cuộc gọi và phát hiện thêm một đơn trễ. Mười hai đơn chỉ đủ để minh họa cách tính.
+## Chạy trên máy
 
-## 3. Rút ngắn câu hỏi hay câu trả lời?
-
-[Chương trình tính chi phí](chi_phi.py) giả định mỗi tháng có 10.000 lượt hỏi, mỗi lượt gọi một lần với 1.200 token vào và 300 token ra. Giá minh họa lần lượt là 2 và 8 USD trên một triệu token.
-
-Với cùng mức cắt 100 token mỗi lượt, rút đầu vào giảm chi phí từ 48 xuống 46 USD. Rút đầu ra còn 40 USD. Trước khi giới hạn độ dài câu trả lời, cần kiểm tra xem chatbot có bỏ sót phí hoặc điều kiện đổi hàng không.
-
-## Chạy thử
-
-Mở [Google Colab](https://colab.research.google.com/) và tải lên [Shop_Data_Lab.ipynb](Shop_Data_Lab.ipynb). Mỗi ô có sẵn dữ liệu và chạy độc lập. Để xem tác động của một đơn hàng, đổi ngưỡng 50 thành 45 và theo dõi đơn A07.
-
-Nếu dùng Python trên máy, chạy các lệnh sau trong thư mục này.
-
-```sh
+```bash
 python -m pip install -r requirements.txt
 python doanh_thu.py
 python canh_bao.py
-python chi_phi.py
 ```
 
-Các tệp Python đọc CSV trong cùng thư mục. Notebook dùng bản dữ liệu riêng để có thể chạy trên Colab. Ảnh tóm tắt thể hiện kết quả với dữ liệu gốc.
-
-*ChatGPT hỗ trợ tạo dữ liệu mẫu, viết mã và biên tập tài liệu.*
+Phần [ước tính chi phí chatbot](chi_phi.py) dùng đơn giá giả định. Có thể chạy riêng bằng `python chi_phi.py`.
