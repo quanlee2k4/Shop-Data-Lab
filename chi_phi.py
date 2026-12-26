@@ -1,20 +1,14 @@
-"""Ước tính chi phí chatbot. Đơn giá giả định tính bằng USD/triệu token."""
-gia_vao = 2
-gia_ra = 8
-so_luot = 10_000
+GIA_VAO = 2
+GIA_RA = 8
 
 
-def chi_phi(luot, token_vao, token_ra):
-    tien_vao = luot * token_vao * gia_vao / 1_000_000
-    tien_ra = luot * token_ra * gia_ra / 1_000_000
-    return tien_vao + tien_ra
+def chi_phi(so_luot, token_vao, token_ra):
+    return so_luot * (token_vao * GIA_VAO + token_ra * GIA_RA) / 1_000_000
 
 
-# Mỗi lượt hỏi tương ứng một lần gọi, chưa tính phí dịch vụ khác.
-goc = chi_phi(so_luot, 1200, 300)
-rut_vao = chi_phi(so_luot, 1100, 300)
-rut_ra = chi_phi(so_luot, 1200, 200)
-print(f"Chi phí gốc: {goc:.2f} USD")
-print(f"Bớt 100 token vào mỗi lượt: {rut_vao:.2f} USD")
-print(f"Bớt 100 token ra mỗi lượt: {rut_ra:.2f} USD")
-print(f"Giảm được khi rút đầu ra: {goc - rut_ra:.2f} USD")
+if __name__ == "__main__":
+    so_luot = 10_000
+    goc = chi_phi(so_luot, 1200, 300)
+    print(f"Chi phí cho {so_luot:,} lượt: {goc:.2f} USD")
+    print(f"Giảm 100 token đầu vào mỗi lượt: {chi_phi(so_luot, 1100, 300):.2f} USD")
+    print(f"Giảm 100 token đầu ra mỗi lượt: {chi_phi(so_luot, 1200, 200):.2f} USD")

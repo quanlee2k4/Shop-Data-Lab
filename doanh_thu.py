@@ -1,29 +1,28 @@
-"""Tách đơn cần đối soát trước khi tính doanh thu theo kênh."""
 from pathlib import Path
 
 import pandas as pd
 
-don = pd.read_csv(Path(__file__).with_name("don_hang.csv"))
 
-# Hai bản ghi cùng mã nhưng khác nội dung cần được kiểm tra riêng.
-sach = don.drop_duplicates()
-if sach["ma_don"].duplicated().any():
-    raise ValueError("Một mã đơn có nhiều bản ghi khác nhau. Hãy đối soát trước.")
+def tinh_doanh_thu(don):
+    sach = don.drop_duplicates()
+    if sach["ma_don"].duplicated().any():
+        raise ValueError("Có đơn trùng mã nhưng khác thông tin.")
 
-da_thu = sach[sach["trang_thai"] == "da_thu"]
-doi_soat = da_thu[da_thu["so_tien"].isna()]
-hop_le = da_thu.dropna(subset=["so_tien"])
-tien = hop_le["so_tien"]
-theo_kenh = hop_le.groupby("kenh")["so_tien"].sum()
+    da_thu = sach.loc[sach["trang_thai"] == "da_thu"]
+    thieu_tien = da_thu.loc[da_thu["so_tien"].isna(), "ma_don"]
+    hop_le = da_thu.dropna(subset=["so_tien"])
+    theo_kenh = hop_le.groupby("kenh")["so_tien"].agg(so_don="size", doanh_thu="sum")
+    return theo_kenh.sort_values("doanh_thu", ascending=False), thieu_tien.tolist()
 
-print("Số dòng trùng:", len(don) - len(sach))
-print("Đơn hủy:", (sach["trang_thai"] == "huy").sum())
-print("Cần đối soát:", doi_soat["ma_don"].tolist())
-print("Số đơn đủ dữ liệu:", len(hop_le))
-if not tien.empty:
-    print("Tổng đã ghi nhận:", int(tien.sum()), "đồng")
-    print("Trung bình mỗi đơn:", round(tien.mean()), "đồng")
-    print("Nếu thay ô trống bằng 0:", round(da_thu["so_tien"].fillna(0).mean()), "đồng")
-    print(theo_kenh.sort_values(ascending=False).astype(int).to_string())
-else:
-    print("Chưa có đơn đủ dữ liệu để tính doanh thu.")
+
+if __name__ == "__main__":
+    don = pd.read_csv(Path(__file__).with_name("don_hang.csv"))
+    bang, thieu = tinh_doanh_thu(don)
+    print("Đơn thiếu số tiền:", ", ".join(thieu) or "Không có")
+    print(bang.to_string(float_format="{:,.0f}".format))
+
+    so_don = bang["so_don"].sum()
+    tong = bang["doanh_thu"].sum()
+    print(f"Tổng cộng: {so_don} đơn, {tong:,.0f} đồng")
+    if so_don:
+        print(f"Trung bình: {tong / so_don:,.0f} đồng/đơn")
